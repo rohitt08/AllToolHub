@@ -40,14 +40,29 @@ export const CalculatorDetail: React.FC<Props> = ({
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Dynamic SEO title & JSON-LD injection
+  // Dynamic SEO title, canonical, meta description & JSON-LD injection
   useEffect(() => {
+    const canonicalUrl = `https://alltoolhub.com/?tool=${encodeURIComponent(tool.id)}`;
     document.title = `${tool.seoTitle} | AllToolHub`;
 
     // Dynamic Meta Description
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute('content', tool.seoDescription);
+    }
+
+    // Dynamic Canonical URL & Social URLs
+    const canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (canonicalLink) {
+      canonicalLink.setAttribute('href', canonicalUrl);
+    }
+    const ogUrl = document.querySelector('meta[property="og:url"]');
+    if (ogUrl) {
+      ogUrl.setAttribute('content', canonicalUrl);
+    }
+    const twitterUrl = document.querySelector('meta[name="twitter:url"]');
+    if (twitterUrl) {
+      twitterUrl.setAttribute('content', canonicalUrl);
     }
 
     // Dynamic JSON-LD FAQ & HowTo Schema for Google Search Rich Results

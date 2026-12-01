@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -p tsconfig.app.json && vite build",
+    "generate:sitemap": "node scripts/generateSitemap.js",
+    "build": "node scripts/generateSitemap.js && tsc -p tsconfig.app.json && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

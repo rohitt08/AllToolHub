@@ -45,6 +45,34 @@ export function App() {
   };
 
   const currentTool = CALCULATORS.find((t) => t.id === currentToolId);
+
+  // Restore homepage SEO tags when viewing the directory
+  useEffect(() => {
+    if (!currentTool) {
+      document.title = 'AllToolHub - Online Calculators for Daily Life, Finance, Health & Math';
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) {
+        metaDesc.setAttribute(
+          'content',
+          'Free, instant online calculators for daily life: percentage, age, BMI, calorie deficit, tip, unit converter, salary paycheck, work hours, mortgage, loans, and scientific math. 100% accurate with step-by-step formulas.'
+        );
+      }
+      const canonicalLink = document.querySelector('link[rel="canonical"]');
+      if (canonicalLink) {
+        canonicalLink.setAttribute('href', 'https://alltoolhub.com/');
+      }
+      const ogUrl = document.querySelector('meta[property="og:url"]');
+      if (ogUrl) {
+        ogUrl.setAttribute('content', 'https://alltoolhub.com/');
+      }
+      const twitterUrl = document.querySelector('meta[name="twitter:url"]');
+      if (twitterUrl) {
+        twitterUrl.setAttribute('content', 'https://alltoolhub.com/');
+      }
+      document.getElementById('calculator-json-ld')?.remove();
+    }
+  }, [currentTool]);
+
   const relatedTools = currentTool
     ? CALCULATORS.filter(
         (t) => t.category === currentTool.category && t.id !== currentTool.id

@@ -1,33 +1,53 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 
-// Read tools from scratch or import
-const scratchPath = 'C:\\Users\\bicky\\.gemini\\antigravity\\brain\\952e14b1-debf-4a31-b67b-0e3b2a4b8535\\scratch\\tools.ts';
-const content = fs.readFileSync(scratchPath, 'utf-8');
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '..');
 
-// Extract all ids
-const matches = [...content.matchAll(/"id":\s*"([^"]+)"/g)].map(m => m[1]);
+const toolsPath = path.join(rootDir, 'src', 'data', 'tools.ts');
+const sitemapPath = path.join(rootDir, 'public', 'sitemap.xml');
+
+const content = fs.readFileSync(toolsPath, 'utf-8');
+const ids = [...new Set([...content.matchAll(/"id":\s*"([^"]+)"/g)].map((m) => m[1]))];
+const lastmod = new Date().toISOString().split('T')[0];
+
+const escapeXml = (str) =>
+  str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 
 let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://alltoolhub.com/</loc>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
 `;
 
-for (const id of matches) {
+for (const id of ids) {
+  const loc = escapeXml(`https://alltoolhub.com/?tool=${encodeURIComponent(id)}`);
   xml += `  <url>
-    <loc>https://alltoolhub.com/?tool=${id}</loc>
+    <loc>${loc}</loc>
+    <lastmod>${lastmod}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
 `;
 }
 
-xml += `</urlset>`;
+xml += `</urlset>\n`;
 
-fs.writeFileSync('C:\\Users\\bicky\\.gemini\\antigravity\\brain\\952e14b1-debf-4a31-b67b-0e3b2a4b8535\\scratch\\sitemap.xml', xml, 'utf-8');
-console.log(`Generated sitemap with ${matches.length} tool URLs`);
-
+const existing = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, 'utf-8') : null;
+if (existing !== xml) {
+  fs.writeFileSync(sitemapPath, xml, 'utf-8');
+  console.log(`Generated ${sitemapPath} with ${ids.length + 1} URLs (lastmod: ${lastmod})`);
+} else {
+  console.log(`Sitemap up to date (${ids.length + 1} URLs, lastmod: ${lastmod})`);
+}
