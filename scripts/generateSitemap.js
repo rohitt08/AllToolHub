@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
+const siteUrl = (process.env.SITE_URL || 'https://alltoolhub.utilss.workers.dev').replace(/\/+$/, '');
 
 const toolsPath = path.join(rootDir, 'src', 'data', 'tools.ts');
 const sitemapPath = path.join(rootDir, 'public', 'sitemap.xml');
@@ -24,7 +25,7 @@ const escapeXml = (str) =>
 let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://alltoolhub.com/</loc>
+    <loc>${escapeXml(`${siteUrl}/`)}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -32,7 +33,7 @@ let xml = `<?xml version="1.0" encoding="UTF-8"?>
 `;
 
 for (const id of ids) {
-  const loc = escapeXml(`https://alltoolhub.com/?tool=${encodeURIComponent(id)}`);
+  const loc = escapeXml(`${siteUrl}/?tool=${encodeURIComponent(id)}`);
   xml += `  <url>
     <loc>${loc}</loc>
     <lastmod>${lastmod}</lastmod>
